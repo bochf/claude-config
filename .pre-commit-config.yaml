@@ -1,0 +1,49 @@
+# Setup once per clone:  uv run pre-commit install
+# Run on everything:      uv run pre-commit run --all-files
+# Update pinned versions: uv run pre-commit autoupdate
+exclude: ^(build|third_party)/
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: detect-private-key
+
+  # clang-format version is pinned by rev, so every machine (Windows, Linux, WSL)
+  # formats identically regardless of the locally installed LLVM.
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v21.1.8
+    hooks:
+      - id: clang-format
+        types_or: [c++, c]
+
+  # Python tools run from the project's uv environment, so their versions
+  # come from uv.lock and match what `uv run ruff` / `uv run mypy` use.
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types_or: [python, pyi]
+      - id: mypy
+        name: mypy
+        entry: uv run mypy
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: false
